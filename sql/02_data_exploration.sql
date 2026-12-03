@@ -1,3 +1,24 @@
+-- 02 Data Exploration
+-- Initial exploration to understand the dataset and identify potential issues.
+
+-- 1. Basic dataset overview 
+-- check the number of records in the main tables
+SELECT 'orders' AS table_name, COUNT(*) AS rows
+FROM orders
+
+UNION ALL
+
+SELECT 'customers', COUNT(*)
+FROM customers
+
+UNION ALL
+
+SELECT 'reviews', COUNT(*)
+FROM order_reviews;
+
+
+
+-- 2. Order exploration 
 -- Check order status distribution
 SELECT
     order_status,
@@ -17,20 +38,22 @@ FROM orders
 GROUP BY order_status
 ORDER BY total_orders DESC;
 
--- 6 canceled orders have a delivery date recorded
--- checking those orders 
+
+
+-- 3. Delivery date exploration 
+-- Identify canceled orders with a delivery date recorded
 SELECT * 
 FROM orders
 WHERE order_status = 'canceled' AND
   order_delivered_customer_date IS NOT NULL;
 
--- 8 delivered orders have missing values 
+-- Identify delivered orders with missing delivery dates
 SELECT * 
 FROM orders 
 WHERE order_status = 'delivered' AND
   order_delivered_customer_date IS NULL;
 
--- Check date inconsistencies
+-- Identify actual delivery dates before purchase dates
 SELECT *
 FROM orders
 WHERE
@@ -47,8 +70,8 @@ WHERE
     order_delivered_customer_date >
     order_estimated_delivery_date;
 
--- actucal delivery date exceeds estimated delivery date 
--- let's verify properly 
+-- Calculate the overall late delivery percentage
+-- Only delivered orders with both dates available are included
 SELECT 
  COUNT(*) AS total_delivered_orders, 
  COUNT(*) FILTER (
@@ -66,24 +89,27 @@ WHERE order_status = 'delivered'
  AND order_delivered_customer_date IS NOT NULL 
  AND order_estimated_delivery_date IS NOT NULL; 
 
--- check approval data before purchase date
+-- Identify approval data before purchase date
 SELECT *  
 FROM orders 
-WHERE order_approved_at < order_purchase_timestamp
+WHERE order_approved_at < order_purchase_timestamp;
 
--- check carrier delivery before purchase date
+-- Identify carrier delivery dates before purchase dates
 SELECT *  
 FROM orders 
-WHERE order_delivered_carrier_date < order_purchase_timestamp
+WHERE order_delivered_carrier_date < order_purchase_timestamp;
 
 
--- Customer delivery before carrier delivery
+-- Identify customer delivery dates before carrier delivery dates
 SELECT *
 FROM orders
 WHERE order_delivered_customer_date <
       order_delivered_carrier_date;
 
--- Check the review score distribution
+
+
+-- 4. Review exploration 
+-- Check review score distribution
 SELECT
     review_score,
     COUNT(*) AS total_reviews
@@ -97,7 +123,7 @@ SELECT
  COUNT(*) AS total_reviews 
 FROM order_reviews;
 
--- Calculate the percentage of low ratings 
+-- Calculate the percentage of low ratings (1-2)
 SELECT 
  COUNT(*) AS total_reviews, 
  COUNT(*) FILTER (
@@ -108,9 +134,9 @@ WHERE review_score <= 2
 WHERE review_score <= 2
  ) / COUNT(*), 2
  ) AS low_review_percentage
-FROM order_reviews
+FROM order_reviews;
 
--- check whether an order have multiple review records 
+-- Identify orders with multiple review records
 SELECT 
  order_id, 
  COUNT(*) AS total_reviews
@@ -118,22 +144,3 @@ FROM order_reviews
 GROUP BY order_id
 HAVING COUNT(*) > 1
 ORDER BY total_reviews DESC;
-
--- also inspect the acutal records
-SELECT * 
-FROM order_reviews 
-WHERE order_id IN (
- SELECT order_id 
- FROM order_reviews 
- GROUP BY order_id
- HAVING COUNT(*) > 1
-)
-ORDER BY order_id;
-
--- inspect duplicate review IDs
-SELECT 
- review_id, 
- COUNT(*) AS occurances
-FROM order_reviews
-GROUP BY review_id
-HAVING COUNT(*) > 1;
