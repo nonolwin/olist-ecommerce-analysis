@@ -20,7 +20,7 @@ SELECT
 FROM order_items oi 
 LEFT JOIN orders o 
  ON oi.order_id = o.order_id 
-WHERE o.order_id IS NULL
+WHERE o.order_id IS NULL;
 
 -- Check for payments without a matcing order 
 SELECT 
@@ -68,6 +68,17 @@ LEFT JOIN product_category_translation t
 WHERE p.product_category_name IS NOT NULL
   AND t.product_category_name IS NULL;
 
+-- Count products belonging to categories without translations
+SELECT
+ p.product_category_name,
+ COUNT(*) AS total_products
+FROM products p 
+LEFT JOIN product_category_translation t
+ ON p.product_category_name = t.product_category_name
+WHERE p.product_category_name IS NOT NULL
+ AND t.product_category_name IS NULL
+GROUP BY p.product_category_name;
+
 
 -- Check duplicate customer IDs
 SELECT
@@ -93,3 +104,28 @@ SELECT
 FROM order_items
 GROUP BY order_id, order_item_id
 HAVING COUNT(*) > 1;
+
+-- check duplicate product IDs
+SELECT
+ product_id, 
+ COUNT(*) AS occurrences 
+FROM products 
+GROUP BY product_id
+HAVING COUNT(*) > 1;
+
+-- Check duplicate seller IDs
+SELECT 
+ seller_id, 
+ COUNT(*) AS occurences
+FROM sellers
+GROUP BY seller_id 
+HAVING COUNT(*) > 1;
+
+-- Check duplicate order and payment combinations 
+SELECT 
+ order_id, 
+ payment_sequential,
+ COUNT(*) AS occurences 
+FROM order_payments
+GROUP BY order_id, payment_sequential 
+HAVING COUNT(*) > 1; 

@@ -28,3 +28,9 @@ The average rating of 4.09 suggests generally positive customer feedback. Howeve
 ## Multiple review records per order 
 
 547 different orders have more than one review record. This does not automatically mean that the records are duplicates. These deserve further investigation.
+
+# 03 Data Quality Checks 
+
+## Validating table relationships 
+
+The table relationship checks found no unmatched records between the main tables. This suggests that the key relationships required for the analysis are consistent. Two product categories were not available in the English translation table, but these do not affect the current delivery performance analysis.
