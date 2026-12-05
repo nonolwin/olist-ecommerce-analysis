@@ -12,7 +12,7 @@ SELECT
  ROUND(
 (EXTRACT(EPOCH FROM (
  order_delivered_customer_date - order_purchase_timestamp
-)) / 86400):: numeric, 0) AS days_until_delivery -- why divide by 86400
+)) / 86400):: numeric, 0) AS days_until_delivery 
 FROM orders 
 WHERE order_status = 'canceled'
  AND order_delivered_customer_date IS NOT NULL;
@@ -72,7 +72,7 @@ SELECT
     ROUND(
         (EXTRACT(EPOCH FROM (
             order_delivered_carrier_date - order_delivered_customer_date
-        )) / 3600)::numeric, 2  -- why divided by 3600?
+        )) / 3600)::numeric, 2  
     ) AS hours_before_carrier_date
 FROM orders
 WHERE order_delivered_customer_date < order_delivered_carrier_date
