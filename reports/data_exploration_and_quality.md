@@ -29,8 +29,36 @@ The average rating of 4.09 suggests generally positive customer feedback. Howeve
 
 547 different orders have more than one review record. This does not automatically mean that the records are duplicates. These deserve further investigation.
 
+
+
 # 03 Data Quality Checks 
 
-## Validating table relationships 
+## Canceled orders with recorded delivery dates
+Six canceled orders have recorded customer delivery timestamps. Since their order status is still marked as canceled, it is unclear whether these orders were actually delivered or whether the timestamps reflect another process. I will exclude them from delivery performance calculations based on delivered orders while retaining the original records.
 
+## Delivered orders without recorded delivery dates
+Eight orders are marked as delivered but have no recorded customer delivery timestamp. Since the actual delivery date is required to calculate delivery time and delivery performance, these orders will be excluded from calculations that require this information. The original records will remain unchanged.
+
+## Orders with multiple review records
+547 orders have more than one review record. Having multiple reviews does not necessarily indicate duplication, as some records contain different review scores or comments. I will retain these records and aggregate review scores at the order level using the average score, while also keeping the number of reviews per order.
+
+## Repeated review IDs
+789 distinct review IDs appear more than once. Some repeated IDs are associated with different orders despite having identical review content. Since it is unclear which order association is correct, I will not automatically delete or reassign these records. They will be flagged for further investigation, and repeated review IDs will not be counted multiple times in the customer satisfaction analysis.
+
+## Carrier delivery before purchase timestamp
+166 orders have a carrier delivery timestamp earlier than their purchase timestamp. Although timezone differences could potentially explain small discrepancies, the observed differences include periods much larger than a few hours. These records will be excluded from analyses that rely on a valid carrier handover timestamp. Other timestamps will be assessed separately before being used.
+
+## Customer delivery before carrier delivery
+23 orders have a customer delivery timestamp earlier than their carrier delivery timestamp. The differences range from less than an hour to several days, making timezone differences an insufficient explanation for all cases. These records will be excluded from calculations of carrier-to-customer delivery time. However, they may still be included in overall delivery performance calculations if their purchase, customer delivery and estimated delivery timestamps are valid.
+
+
+
+## Canceled orders with recorded delivery dates
+For the six canceled orders, we cannot confidently conclude that they were actually delivered. The status might have been updated incorrectly, or the timestamps might reflect another process.
+
+## Delivered orders without recorded delivery dates 
+For the eight delivered orders without delivery dates,  we cannot confidently conclude that they were actually delivered. The status might have been updated incorrectly, or the timestamps might reflect another process.
+
+## Validating table relationships 
 The table relationship checks found no unmatched records between the main tables. This suggests that the key relationships required for the analysis are consistent. Two product categories were not available in the English translation table, but these do not affect the current delivery performance analysis.
+
